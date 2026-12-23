@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: mawaslat
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: APP_KEY
+        value: base64:iY322cnFwg47zQGXn8eNONOBJQgcs3zfmjs3mWX5Beg=
+      - key: APP_LOCALE
+        value: ar
