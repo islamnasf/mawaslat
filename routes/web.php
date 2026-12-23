@@ -8,6 +8,7 @@ use App\Http\Controllers\RideController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::view('/offline', 'system.offline')->name('offline');
 Route::get('/lang/{locale}', [LocaleController::class, 'switch'])->name('locale');
 
 Route::get('/rider', [RideController::class, 'index'])->name('rider.index');
