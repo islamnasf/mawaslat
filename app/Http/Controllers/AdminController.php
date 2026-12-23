@@ -70,4 +70,24 @@ class AdminController extends Controller
 
         return redirect()->route('admin.index')->with('ok', __('ui.admin.reset_ok'));
     }
+
+    public function approve(Driver $driver)
+    {
+        $driver->status = 'approved';
+        $driver->approved_at = now();
+        $driver->review_note = null;
+        $driver->save();
+
+        return back()->with('ok', __('ui.admin.approved', ['name' => $driver->user?->name]));
+    }
+
+    public function reject(Request $request, Driver $driver)
+    {
+        $driver->status = 'rejected';
+        $driver->review_note = mb_substr((string) $request->input('note', ''), 0, 200);
+        $driver->approved_at = null;
+        $driver->save();
+
+        return back()->with('ok', __('ui.admin.rejected', ['name' => $driver->user?->name]));
+    }
 }
