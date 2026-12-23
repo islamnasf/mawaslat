@@ -47,6 +47,16 @@
             <a href="{{ route('locale', 'ar') }}" class="{{ app()->getLocale() === 'ar' ? 'on' : '' }}">ع</a>
             <a href="{{ route('locale', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'on' : '' }}">EN</a>
         </div>
+        @auth
+            <span class="note" style="font-weight:600">{{ auth()->user()->name }}</span>
+            <form method="post" action="{{ route('logout') }}" style="margin:0">
+                @csrf
+                <button class="btn sm ghost" type="submit">{{ __('ui.auth.logout') }}</button>
+            </form>
+        @else
+            <a class="btn sm ghost" href="{{ route('login') }}">{{ __('ui.auth.login') }}</a>
+            <a class="btn sm" href="{{ route('register') }}">{{ __('ui.auth.create') }}</a>
+        @endauth
         <button type="button" id="installBtn" class="btn sm ghost install" hidden>{{ __('ui.install') }}</button>
     </div>
 </header>

@@ -8,6 +8,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(DemoSeeder::class);
+        // Real install: settings + admin account only. No demo data.
+        $this->call(CoreSeeder::class);
     }
 }

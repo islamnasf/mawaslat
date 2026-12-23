@@ -8,9 +8,6 @@
         <div class="sub">{{ __('ui.driver.as') }}: <b>{{ $driver->user->name }}</b> — {{ $driver->car_model }}</div>
     </div>
     <div class="spacer chips">
-        @foreach ($drivers as $d)
-            <a class="chip {{ $d->id === $driver->id ? 'on' : '' }}" href="{{ route('driver.as', $d) }}">{{ $d->user->name }}</a>
-        @endforeach
     </div>
 </div>
 

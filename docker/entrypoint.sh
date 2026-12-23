@@ -13,9 +13,10 @@ cd /var/www/html
 touch database/database.sqlite
 chown www-data:www-data database/database.sqlite
 php artisan migrate --force
+php artisan storage:link >/dev/null 2>&1 || true
 
-ROWS=$(php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo (int) App\Models\Ride::count();')
-if [ "$ROWS" = "0" ]; then
+ADMINS=$(php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo (int) App\Models\User::where("role", "admin")->count();')
+if [ "$ADMINS" = "0" ]; then
     php artisan db:seed --force
 fi
 

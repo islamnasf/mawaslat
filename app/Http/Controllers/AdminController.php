@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommissionPayment;
 use App\Models\Driver;
 use App\Models\Ride;
 use App\Models\Setting;
@@ -39,6 +40,8 @@ class AdminController extends Controller
         $max = max(1, max(array_column($days, 'value')));
 
         return view('admin.dashboard', [
+            'payments' => CommissionPayment::with('driver.user')->where('status', 'pending')->latest()->get(),
+            'pending' => Driver::with('user')->where('status', 'pending')->orderBy('submitted_at')->get(),
             'stats' => $stats,
             'days' => $days,
             'max' => $max,
@@ -89,5 +92,26 @@ class AdminController extends Controller
         $driver->save();
 
         return back()->with('ok', __('ui.admin.rejected', ['name' => $driver->user?->name]));
+    }
+
+    public function confirmPayment(CommissionPayment $payment)
+    {
+        $payment->status = 'confirmed';
+        $payment->confirmed_at = now();
+        $payment->confirmed_by = auth()->id();
+        $payment->save();
+
+        return back()->with('ok', __('ui.pay.confirmed'));
+    }
+
+    public function rejectPayment(Request $request, CommissionPayment $payment)
+    {
+        $payment->status = 'rejected';
+        $payment->note = mb_substr((string) $request->input('note', ''), 0, 200);
+        $payment->confirmed_at = now();
+        $payment->confirmed_by = auth()->id();
+        $payment->save();
+
+        return back()->with('ok', __('ui.pay.rejected'));
     }
 }

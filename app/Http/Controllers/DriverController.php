@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommissionPayment;
 use App\Models\Driver;
 use App\Models\Ride;
 use App\Models\Setting;
@@ -13,10 +14,11 @@ class DriverController extends Controller
 {
     private function driver(Request $request): Driver
     {
-        $id = $request->session()->get('driver_id');
-        $driver = $id ? Driver::find($id) : null;
-        $driver = $driver ?: Driver::orderBy('id')->first();
-        $request->session()->put('driver_id', $driver->id);
+        $user = $request->user();
+        abort_unless($user && $user->role === 'driver', 403, __('ui.auth.driver_only'));
+        $driver = $user->driver;
+        abort_unless($driver, 403, __('ui.driver_app.none'));
+        abort_unless($driver->status === 'approved', 403, __('ui.driver_app.pending'));
 
         return $driver;
     }
@@ -27,20 +29,12 @@ class DriverController extends Controller
 
         return view('driver.index', [
             'driver' => $driver->load('user'),
-            'drivers' => Driver::with('user')->get(),
             'active' => $driver->activeRide(),
             'requests' => Ride::with('rider')->where('status', 'requested')->latest()->take(6)->get(),
             'today' => $this->todayStats($driver),
             'commissionPct' => Setting::get('commission_pct'),
             'cap' => Setting::get('daily_cap'),
         ]);
-    }
-
-    public function switchDriver(Request $request, Driver $driver)
-    {
-        $request->session()->put('driver_id', $driver->id);
-
-        return redirect()->route('driver.index');
     }
 
     public function toggle(Request $request)
@@ -137,5 +131,43 @@ class DriverController extends Controller
             'commission' => round((float) (clone $rides)->sum('commission'), 2),
             'net' => round((float) (clone $rides)->sum('driver_earning'), 2),
         ];
+    }
+
+    public function pay(Request $request)
+    {
+        $driver = $this->driver($request);
+
+        return view('driver.pay', [
+            'driver' => $driver->load('user'),
+            'owed' => CommissionPayment::owedFor($driver),
+            'payments' => CommissionPayment::where('driver_id', $driver->id)->latest()->take(10)->get(),
+            'wallet' => Setting::text('pay_vodafone', '01000000000'),
+            'instapay' => Setting::text('pay_instapay', ''),
+        ]);
+    }
+
+    public function payStore(Request $request)
+    {
+        $driver = $this->driver($request);
+
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'min:1', 'max:100000'],
+            'method' => ['required', 'in:vodafone_cash,instapay'],
+            'reference' => ['nullable', 'string', 'max:60'],
+            'proof' => ['nullable', 'image', 'max:5120'],
+        ]);
+
+        $path = $request->hasFile('proof') ? $request->file('proof')->store('payments', 'public') : null;
+
+        CommissionPayment::create([
+            'driver_id' => $driver->id,
+            'amount' => round((float) $data['amount'], 2),
+            'method' => $data['method'],
+            'reference' => $data['reference'] ?? null,
+            'proof_path' => $path,
+            'status' => 'pending',
+        ]);
+
+        return redirect()->route('driver.pay')->with('ok', __('ui.pay.sent'));
     }
 }

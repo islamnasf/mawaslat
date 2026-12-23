@@ -12,9 +12,7 @@
         <div class="sub">{{ __('ui.rider.as') }}: <b>{{ $rider->name }}</b></div>
     </div>
     <div class="spacer chips">
-        @foreach ($riders as $r)
-            <a class="chip {{ $r->id === $rider->id ? 'on' : '' }}" href="{{ route('rider.as', $r) }}">{{ $r->name }}</a>
-        @endforeach
+        <a class="chip" href="{{ route('rider.index') }}">{{ __('ui.nav.rider') }}</a>
     </div>
 </div>
 

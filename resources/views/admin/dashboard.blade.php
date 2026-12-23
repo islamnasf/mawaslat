@@ -2,6 +2,51 @@
 @section('title', __('ui.admin.title'))
 
 @section('content')
+
+@if (isset($payments) && $payments->count())
+<div class="card" style="border-color:var(--warn)">
+    <div class="card-head">
+        <h2>{{ __('ui.pay.admin_title') }}</h2>
+        <span class="badge req">{{ $payments->count() }}</span>
+    </div>
+    <div class="rows">
+        @foreach ($payments as $pay)
+            <div class="row">
+                <div class="grow">
+                    <div class="t">{{ number_format($pay->amount, 2) }} {{ __('ui.common.egp') }} — {{ $pay->driver?->user?->name }}</div>
+                    <div class="s">{{ $pay->method === 'instapay' ? __('ui.pay.instapay') : __('ui.pay.vodafone') }} · {{ $pay->reference }} · {{ $pay->created_at->translatedFormat('j M, H:i') }}</div>
+                </div>
+                @if ($pay->proof_path)
+                    <a class="btn sm ghost" href="{{ asset('storage/'.$pay->proof_path) }}" target="_blank" rel="noopener">{{ __('ui.pay.proof') }}</a>
+                @endif
+                <form method="post" action="{{ route('admin.payment.confirm', $pay) }}">@csrf<button class="btn sm">{{ __('ui.pay.confirm') }}</button></form>
+                <form method="post" action="{{ route('admin.payment.reject', $pay) }}">@csrf<button class="btn sm danger">{{ __('ui.pay.reject') }}</button></form>
+            </div>
+        @endforeach
+    </div>
+</div>
+@endif
+
+@if (isset($pending) && $pending->count())
+<div class="card" style="border-color:var(--warn)">
+    <div class="card-head">
+        <h2>{{ __('ui.admin.pending_title') }}</h2>
+        <span class="badge req">{{ $pending->count() }}</span>
+    </div>
+    <div class="rows">
+        @foreach ($pending as $d)
+            <div class="row">
+                <div class="grow">
+                    <div class="t">{{ $d->user?->name }} — {{ $d->car_model }} {{ $d->car_color }}</div>
+                    <div class="s">{{ $d->plate }} · {{ __('ui.driver_app.license') }} {{ $d->license_no }} · {{ $d->user?->phone }}</div>
+                </div>
+                <form method="post" action="{{ route('admin.approve', $d) }}">@csrf<button class="btn sm">{{ __('ui.admin.approve') }}</button></form>
+                <form method="post" action="{{ route('admin.reject', $d) }}">@csrf<button class="btn sm danger">{{ __('ui.admin.reject') }}</button></form>
+            </div>
+        @endforeach
+    </div>
+</div>
+@endif
 <div class="page-head">
     <div>
         <h1>{{ __('ui.admin.title') }}</h1>

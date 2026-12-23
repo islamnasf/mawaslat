@@ -18,7 +18,8 @@
 </div>
 
 <div class="card">
-    <div class="card-head"><h2>{{ __('ui.driver.transactions') }}</h2></div>
+    <div class="card-head">
+        <a class="btn sm" href="{{ route('driver.pay') }}">{{ __('ui.pay.title') }}</a><h2>{{ __('ui.driver.transactions') }}</h2></div>
     <div class="rows">
         @forelse ($transactions as $t)
             <div class="row">

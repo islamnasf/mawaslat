@@ -13,12 +13,10 @@ class RideController extends Controller
 {
     private function rider(Request $request): User
     {
-        $id = $request->session()->get('rider_id');
-        $rider = $id ? User::where('role', 'rider')->find($id) : null;
-        $rider = $rider ?: User::where('role', 'rider')->orderBy('id')->first();
-        $request->session()->put('rider_id', $rider->id);
+        $user = $request->user();
+        abort_unless($user && $user->role === 'rider', 403, __('ui.auth.rider_only'));
 
-        return $rider;
+        return $user;
     }
 
     public function index(Request $request)
@@ -33,20 +31,12 @@ class RideController extends Controller
 
         return view('rider.index', [
             'rider' => $rider,
-            'riders' => User::where('role', 'rider')->get(),
             'places' => Pricing::PLACES,
             'history' => Ride::with('driver.user')->where('rider_id', $rider->id)->latest()->take(5)->get(),
             'maxSurge' => Setting::get('max_surge'),
             'commissionPct' => Setting::get('commission_pct'),
             'bookingFee' => Setting::get('booking_fee'),
         ]);
-    }
-
-    public function switchRider(Request $request, User $user)
-    {
-        $request->session()->put('rider_id', $user->id);
-
-        return redirect()->route('rider.index');
     }
 
     public function estimate(Request $request)

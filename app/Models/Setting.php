@@ -28,6 +28,13 @@ class Setting extends Model
         return $row ? (float) $row->value : $fallback;
     }
 
+    public static function text(string $key, string $default = ''): string
+    {
+        $row = static::query()->where('key', $key)->first();
+
+        return $row ? (string) $row->value : $default;
+    }
+
     public static function put(string $key, $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => (string) $value]);
