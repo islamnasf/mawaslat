@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'install' => 'Install app',
+    'offline' => ['title' => 'You are offline', 'body' => 'This page needs a connection. Try again once you are back online.', 'retry' => 'Try again'],
     'brand' => ['name' => 'Mawaslat', 'tag' => '10% commission'],
     'nav' => ['rider' => 'Rider', 'driver' => 'Driver', 'admin' => 'Admin'],
     'common' => ['egp' => 'EGP', 'km' => 'km', 'min' => 'min', 'back' => 'Back', 'or' => 'or'],
