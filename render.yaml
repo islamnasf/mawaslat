@@ -11,6 +11,10 @@ services:
         value: false
       - key: APP_KEY
         value: base64:iY322cnFwg47zQGXn8eNONOBJQgcs3zfmjs3mWX5Beg=
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
       - key: APP_URL
         value: https://mawaslat.onrender.com
       - key: APP_LOCALE

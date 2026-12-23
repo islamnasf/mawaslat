@@ -10,8 +10,10 @@ sed -i "s/:80>/:${PORT}>/" /etc/apache2/sites-available/000-default.conf
 cd /var/www/html
 
 # The container filesystem is ephemeral: create and seed the demo database on boot.
-touch database/database.sqlite
-chown www-data:www-data database/database.sqlite
+if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
+    touch database/database.sqlite
+    chown www-data:www-data database/database.sqlite
+fi
 php artisan migrate --force
 php artisan storage:link >/dev/null 2>&1 || true
 
