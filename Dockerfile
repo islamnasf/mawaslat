@@ -1,8 +1,8 @@
 FROM php:8.3-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libicu-dev libzip-dev libsqlite3-dev unzip git \
-    && docker-php-ext-install pdo pdo_sqlite intl zip opcache \
+        libicu-dev libzip-dev libsqlite3-dev libonig-dev unzip git \
+    && docker-php-ext-install pdo pdo_sqlite mbstring intl zip bcmath opcache \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
@@ -12,8 +12,9 @@ WORKDIR /var/www/html
 
 COPY . .
 
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress \
-    && mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache database \
+ENV COMPOSER_ALLOW_SUPERUSER=1
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache database \
+    && composer install --no-dev --optimize-autoloader --no-interaction --no-progress \
     && chown -R www-data:www-data storage bootstrap/cache database public
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
