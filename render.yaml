@@ -11,5 +11,7 @@ services:
         value: false
       - key: APP_KEY
         value: base64:iY322cnFwg47zQGXn8eNONOBJQgcs3zfmjs3mWX5Beg=
+      - key: APP_URL
+        value: https://mawaslat.onrender.com
       - key: APP_LOCALE
         value: ar
